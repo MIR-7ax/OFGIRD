@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - EcoGrid</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+      :root{
+        --primary:#0b61d6; --primary-600:#0750a8; --accent:#ffd24a; --teal:#00bfa5;
+        --muted:#6b7280; --bg:#f6f9fc; --card:#ffffff; --glass:rgba(255,255,255,0.6);
+        --radius:12px; --shadow-sm:0 6px 20px rgba(10,18,35,0.06);
+        --shadow-md:0 14px 40px rgba(10,18,35,0.09); --ease:cubic-bezier(.2,.9,.3,1);
+      }
+      *{box-sizing:border-box;margin:0;padding:0}
+      html,body{height:100%}
+      body{font-family:"Roboto",system-ui,-apple-system,"Segoe UI","Helvetica Neue",Arial;background:var(--bg);color:#0f1724;line-height:1.5;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+      a{color:inherit;text-decoration:none}
+      img{display:block;max-width:100%;height:auto}
+      .container{max-width:1200px;margin:0 auto;padding:0 20px}
+
+      header{position:sticky;top:0;z-index:60;background:linear-gradient(180deg,rgba(255,255,255,0.95),rgba(255,255,255,0.88));backdrop-filter:blur(6px);border-bottom:1px solid rgba(12,18,25,0.04);box-shadow:0 6px 20px rgba(12,18,25,0.02)}
+      .nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
+      .logo{display:flex;align-items:center;gap:12px;font-weight:700;color:var(--primary-600);font-family:"Montserrat",sans-serif}
+      .logo .logo-icon{font-size:20px;color:var(--primary)}
+      .logo-text{font-size:18px;letter-spacing:-0.3px}
+      nav{display:flex;align-items:center;gap:20px}
+      .nav-links{display:flex;gap:18px;align-items:center;list-style:none}
+      .nav-links a{color:var(--muted);padding:8px 10px;border-radius:8px;font-weight:500;transition:all 200ms var(--ease);font-size:15px}
+      .nav-links a:hover,.nav-links a.active{color:var(--primary-600);background:linear-gradient(90deg,rgba(11,97,214,0.06),rgba(11,97,214,0.02));transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+      .menu-toggle{display:none;cursor:pointer;color:var(--muted);font-size:20px}
+      .header-cta{padding:10px 14px;background:linear-gradient(90deg,var(--primary),var(--primary-600));color:#fff;border-radius:10px;font-weight:600;box-shadow:0 10px 30px rgba(11,97,214,0.12);font-size:14px;display:inline-flex;gap:8px;align-items:center}
+
+      section{padding:64px 0}
+      .section-header{text-align:center;margin-bottom:36px}
+      .section-header h2{font-family:"Montserrat",sans-serif;font-size:1.9rem;margin-bottom:8px}
+      .section-header p{color:var(--muted);max-width:760px;margin:0 auto}
+
+      /* Footer */
+      footer{background:linear-gradient(180deg,#071a2a,#091426);color:#dfefff;padding:48px 0 28px}
+      .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:24px;max-width:1200px;margin:0 auto;padding:0 20px}
+      .footer-bottom{border-top:1px solid rgba(255,255,255,0.04);padding-top:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;max-width:1200px;margin:18px auto 0}
+      .center{text-align:center}
+      .text-muted{color:var(--muted)}
+
+      /* Responsive */
+      @media (max-width:768px){
+        .nav-links{display:none;position:fixed;top:72px;right:16px;width:260px;background:linear-gradient(180deg,#fff,#fbfdff);box-shadow:var(--shadow-md);padding:14px;border-radius:12px;flex-direction:column;gap:10px}
+        .nav-links.open{display:flex}
+        .menu-toggle{display:block}
+        .footer-grid{grid-template-columns:1fr}
+      }
+
+      /* Page-specific: About */
+      .page-header{background:linear-gradient(90deg, rgba(11,97,214,0.06), rgba(0,191,165,0.04));padding:48px 0;border-bottom:1px solid rgba(12,18,25,0.06)}
+      .page-header h1{font-family:"Montserrat",sans-serif;font-size:2rem;color:#07223d;margin-bottom:8px}
+      .page-header p{color:var(--muted)}
+      .about-grid{display:grid;grid-template-columns:1.2fr 0.8fr;gap:24px;margin-top:18px}
+      .about-content h2{margin:14px 0 8px}
+      .about-content p{color:var(--muted);margin-bottom:12px}
+      .values-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:12px}
+      .value-item{background:var(--card);border-radius:12px;padding:16px;box-shadow:var(--shadow-sm);text-align:center}
+      .value-item i{color:var(--primary);font-size:20px;margin-bottom:8px}
+      .team-section .section-title{font-family:"Montserrat",sans-serif;margin-bottom:12px}
+      .team-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:12px}
+      .team-member{background:var(--card);border-radius:12px;padding:16px;box-shadow:var(--shadow-sm);text-align:center}
+      .member-image img{border-radius:12px;box-shadow:var(--shadow-sm)}
+      .member-role{color:var(--muted);font-size:0.9rem;margin-bottom:8px}
+
+      @media (max-width:1100px){.about-grid{grid-template-columns:1fr}.values-grid,.team-grid{grid-template-columns:repeat(2,1fr)}}
+      @media (max-width:768px){.values-grid,.team-grid{grid-template-columns:1fr}}
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container nav-inner">
+            <div class="logo">
+                <a href="index.html">
+                    <span class="logo-icon"><i class="fas fa-solar-panel"></i></span>
+                    <span class="logo-text">EcoGrid</span>
+                </a>
+            </div>
+            <nav>
+                <div class="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </div>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about.html" class="active">About</a></li>
+                    <li><a href="planner.html">Planner</a></li>
+                    <li><a href="solar-monitor.html">Solar Monitor</a></li>
+                    <li><a href="blogs.html">Blogs</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="page-header">
+        <div class="container">
+            <h1>About Us</h1>
+            <p>Learn about our mission and vision for sustainable energy</p>
+        </div>
+    </section>
+
+    <section class="about-section">
+        <div class="container">
+            <div class="about-grid">
+                <div class="about-content">
+                    <h2>Our Story</h2>
+                    <p>EcoGrid was founded in 2015 with a simple yet powerful vision: to make off-grid energy solutions accessible to everyone. What started as a small team of passionate engineers and environmental advocates has grown into a leading platform for energy planning and monitoring.</p>
+                    
+                    <p>Our journey began when our founders experienced firsthand the challenges of designing and implementing off-grid energy systems. They realized that with the right tools and guidance, sustainable energy could be within reach for communities worldwide.</p>
+                    
+                    <h2>Our Mission</h2>
+                    <p>At EcoGrid, we're committed to accelerating the global transition to sustainable energy by providing innovative planning tools, monitoring solutions, and expert guidance for off-grid energy systems.</p>
+                    
+                    <h2>Our Values</h2>
+                    <div class="values-grid">
+                        <div class="value-item">
+                            <i class="fas fa-leaf"></i>
+                            <h3>Sustainability</h3>
+                            <p>We believe in creating solutions that benefit both people and the planet.</p>
+                        </div>
+                        
+                        <div class="value-item">
+                            <i class="fas fa-lightbulb"></i>
+                            <h3>Innovation</h3>
+                            <p>We continuously explore new technologies and approaches to improve energy systems.</p>
+                        </div>
+                        
+                        <div class="value-item">
+                            <i class="fas fa-users"></i>
+                            <h3>Accessibility</h3>
+                            <p>We strive to make sustainable energy solutions available to all communities.</p>
+                        </div>
+                        
+                        <div class="value-item">
+                            <i class="fas fa-handshake"></i>
+                            <h3>Integrity</h3>
+                            <p>We operate with transparency and honesty in all our interactions.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="about-image">
+                    <img src="https://via.placeholder.com/600x800" alt="EcoGrid Team">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="team-section">
+        <div class="container">
+            <h2 class="section-title">Our Leadership Team</h2>
+            <div class="team-grid">
+                <div class="team-member">
+                    <div class="member-image">
+                        <img src="https://via.placeholder.com/300x300" alt="Team Member">
+                    </div>
+                    <h3>Sarah Johnson</h3>
+                    <p class="member-role">CEO & Co-Founder</p>
+                    <p>With over 15 years in renewable energy, Sarah leads our vision for a sustainable future.</p>
+                </div>
+                
+                <div class="team-member">
+                    <div class="member-image">
+                        <img src="https://via.placeholder.com/300x300" alt="Team Member">
+                    </div>
+                    <h3>Michael Chen</h3>
+                    <p class="member-role">CTO & Co-Founder</p>
+                    <p>Michael brings technical expertise in energy systems and software development.</p>
+                </div>
+                
+                <div class="team-member">
+                    <div class="member-image">
+                        <img src="https://via.placeholder.com/300x300" alt="Team Member">
+                    </div>
+                    <h3>Elena Rodriguez</h3>
+                    <p class="member-role">Head of Research</p>
+                    <p>Elena leads our research initiatives to develop cutting-edge energy solutions.</p>
+                </div>
+                
+                <div class="team-member">
+                    <div class="member-image">
+                        <img src="https://via.placeholder.com/300x300" alt="Team Member">
+                    </div>
+                    <h3>David Okafor</h3>
+                    <p class="member-role">Global Partnerships Director</p>
+                    <p>David builds relationships with organizations worldwide to expand our impact.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-about">
+                    <div class="footer-logo">
+                        <span class="logo-icon"><i class="fas fa-solar-panel"></i></span>
+                        <span class="logo-text">EcoGrid</span>
+                    </div>
+                    <p>Empowering sustainable living through innovative off-grid energy solutions.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-links">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="planner.html">Energy Planner</a></li>
+                        <li><a href="blogs.html">Blog</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-services">
+                    <h3>Our Services</h3>
+                    <ul>
+                        <li><a href="#">Energy Planning</a></li>
+                        <li><a href="#">System Monitoring</a></li>
+                        <li><a href="#">Installation Support</a></li>
+                        <li><a href="#">Maintenance</a></li>
+                        <li><a href="#">Consultations</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-contact">
+                    <h3>Contact Info</h3>
+                    <ul>
+                        <li><i class="fas fa-map-marker-alt"></i> 123 Renewable Way, Green City</li>
+                        <li><i class="fas fa-phone"></i> +1 (555) 123-4567</li>
+                        <li><i class="fas fa-envelope"></i> info@ecogrid.com</li>
+                        <li><i class="fas fa-clock"></i> Mon-Fri: 9am - 5pm</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2023 EcoGrid. All rights reserved.</p>
+                <div class="footer-legal">
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                    <a href="#">Cookie Policy</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+      const menuToggle = document.querySelector('.menu-toggle');
+      const navLinks = document.getElementById('navLinks');
+      menuToggle?.addEventListener('click', ()=>{
+        navLinks.classList.toggle('open');
+        menuToggle.classList.toggle('active');
+      });
+      document.addEventListener('click', (e)=>{
+        if(navLinks && navLinks.classList.contains('open') && !e.target.closest('.nav-links') && !e.target.closest('.menu-toggle')){
+          navLinks.classList.remove('open');
+          menuToggle?.classList.remove('active');
+        }
+      });
+    </script>
+</body>
+</html>

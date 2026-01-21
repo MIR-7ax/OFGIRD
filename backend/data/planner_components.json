@@ -1,0 +1,61 @@
+[
+  {
+    "id": "1",
+    "name": "Solar Panel 250W",
+    "category": "solar",
+    "description": "Standard 250W solar panel for residential use",
+    "specs": {
+      "power": 250,
+      "voltage": 24,
+      "dimensions": "1650 x 992 x 40 mm",
+      "weight": 19.5
+    },
+    "price": 180,
+    "image": "solar-panel-250w.jpg"
+  },
+  {
+    "id": "2",
+    "name": "Wind Turbine 1kW",
+    "category": "wind",
+    "description": "Small wind turbine for residential off-grid systems",
+    "specs": {
+      "power": 1000,
+      "cutInSpeed": 2.5,
+      "ratedSpeed": 11,
+      "dimensions": "1.8m rotor diameter",
+      "weight": 35
+    },
+    "price": 1200,
+    "image": "wind-turbine-1kw.jpg"
+  },
+  {
+    "id": "3",
+    "name": "Lithium Battery 5kWh",
+    "category": "storage",
+    "description": "Lithium-ion battery for energy storage",
+    "specs": {
+      "capacity": 5000,
+      "voltage": 48,
+      "dimensions": "600 x 500 x 200 mm",
+      "weight": 55,
+      "cycles": 4000
+    },
+    "price": 2500,
+    "image": "lithium-battery-5kwh.jpg"
+  },
+  {
+    "id": "4",
+    "name": "Hybrid Inverter 5kW",
+    "category": "inverter",
+    "description": "Hybrid inverter for solar and battery systems",
+    "specs": {
+      "power": 5000,
+      "inputVoltage": "48V DC",
+      "outputVoltage": "230V AC",
+      "dimensions": "650 x 400 x 200 mm",
+      "weight": 25
+    },
+    "price": 1800,
+    "image": "hybrid-inverter-5kw.jpg"
+  }
+]

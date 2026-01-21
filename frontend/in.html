@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Off-Grid Energy Planner & Solar Monitoring</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #eef2f7;
+      color: #222;
+    }
+    header {
+      background: #2b6cb0;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+    }
+    main {
+      max-width: 900px;
+      margin: 2rem auto;
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h2 { color: #2b6cb0; border-bottom: 2px solid #ddd; padding-bottom: .3rem; }
+    section { margin-bottom: 2rem; }
+    label { display: block; margin-top: .8rem; }
+    input, select {
+      width: 100%;
+      padding: .6rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      margin-top: .3rem;
+    }
+    button {
+      background: #2b6cb0;
+      color: white;
+      border: none;
+      padding: .8rem 1.2rem;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 1rem;
+    }
+    button:hover { background: #1e4e8c; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: .6rem;
+      text-align: center;
+    }
+    th { background: #f5f6f8; }
+    .flex {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .card {
+      flex: 1;
+      min-width: 200px;
+      background: #f7fafc;
+      padding: 1rem;
+      border-radius: 8px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      transform: scale(1.03);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Off-Grid Energy Planner & Solar Monitoring</h1>
+  </header>
+  <main>
+
+    <!-- Section 1: Calculator -->
+    <section>
+      <h2>Energy Load Calculator</h2>
+      <p>Enter your appliance details to estimate your daily power needs.</p>
+      <div id="loadList"></div>
+      <button onclick="addAppliance()">+ Add Appliance</button>
+      <button onclick="calculateLoad()">Calculate Total Load</button>
+      <h3 id="totalLoadDisplay"></h3>
+    </section>
+
+    <!-- Section 2: Solar Input -->
+    <section>
+      <h2>Solar Panel Configuration</h2>
+      <label>Panel Power (W):</label>
+      <input type="number" id="panelPower" placeholder="e.g. 300">
+      <label>Number of Panels:</label>
+      <input type="number" id="panelCount" placeholder="e.g. 4">
+      <label>Average Sun Hours (hrs/day):</label>
+      <input type="number" id="sunHours" placeholder="e.g. 5">
+      <button onclick="calculateSolar()">Estimate Solar Output</button>
+      <h3 id="solarOutputDisplay"></h3>
+    </section>
+
+    <!-- Section 3: Monitoring -->
+    <section>
+      <h2>Solar & Grid Monitoring</h2>
+      <div class="flex">
+        <div class="card">
+          <h3>Solar Generation</h3>
+          <p id="solarGen">0.00 kWh</p>
+        </div>
+        <div class="card">
+          <h3>Battery Level</h3>
+          <p id="batteryLevel">0%</p>
+        </div>
+        <div class="card">
+          <h3>Grid Usage</h3>
+          <p id="gridUsage">0.00 kWh</p>
+        </div>
+      </div>
+
+      <h3>Log Data</h3>
+      <label>Solar Generated (kWh):</label>
+      <input type="number" id="inputSolarGen" placeholder="e.g. 4.5">
+      <label>Grid Used (kWh):</label>
+      <input type="number" id="inputGridUsage" placeholder="e.g. 2.0">
+      <label>Battery Charge (%):</label>
+      <input type="number" id="inputBattery" placeholder="e.g. 75">
+      <button onclick="logData()">Add Log Entry</button>
+
+      <table id="logTable">
+        <tr>
+          <th>Date</th>
+          <th>Solar (kWh)</th>
+          <th>Grid (kWh)</th>
+          <th>Battery (%)</th>
+        </tr>
+      </table>
+    </section>
+
+  </main>
+
+  <script>
+    let lastSolar = 0, lastGrid = 0, lastBattery = 0;
+
+    function addAppliance() {
+      const div = document.createElement("div");
+      div.innerHTML = `
+        <label>Appliance:</label>
+        <input type="text" placeholder="Name" class="aName">
+        <label>Power (W):</label>
+        <input type="number" placeholder="e.g. 100" class="aPower">
+        <label>Hours/day:</label>
+        <input type="number" placeholder="e.g. 5" class="aHours">
+        <hr>
+      `;
+      document.getElementById("loadList").appendChild(div);
+    }
+
+    function calculateLoad() {
+      const powers = document.querySelectorAll(".aPower");
+      const hours = document.querySelectorAll(".aHours");
+      let total = 0;
+      for (let i = 0; i < powers.length; i++) {
+        const p = Number(powers[i].value);
+        const h = Number(hours[i].value);
+        total += p * h;
+      }
+      document.getElementById("totalLoadDisplay").textContent = 
+        "Total Daily Energy Usage: " + (total / 1000).toFixed(2) + " kWh";
+    }
+
+    function calculateSolar() {
+      const p = Number(document.getElementById("panelPower").value);
+      const n = Number(document.getElementById("panelCount").value);
+      const s = Number(document.getElementById("sunHours").value);
+      const output = (p * n * s) / 1000;
+      document.getElementById("solarOutputDisplay").textContent =
+        "Estimated Daily Solar Output: " + output.toFixed(2) + " kWh";
+    }
+
+    function logData() {
+      const solar = Number(document.getElementById("inputSolarGen").value);
+      const grid = Number(document.getElementById("inputGridUsage").value);
+      const battery = Number(document.getElementById("inputBattery").value);
+      if (!solar && !grid && !battery) return alert("Enter valid data!");
+
+      const table = document.getElementById("logTable");
+      const row = table.insertRow(-1);
+      const date = new Date().toLocaleString();
+      row.insertCell(0).textContent = date;
+      row.insertCell(1).textContent = solar.toFixed(2);
+      row.insertCell(2).textContent = grid.toFixed(2);
+      row.insertCell(3).textContent = battery + "%";
+
+      // Update live stats
+      lastSolar = solar;
+      lastGrid = grid;
+      lastBattery = battery;
+      updateDashboard();
+
+      saveData();
+    }
+
+    function updateDashboard() {
+      document.getElementById("solarGen").textContent = lastSolar.toFixed(2) + " kWh";
+      document.getElementById("gridUsage").textContent = lastGrid.toFixed(2) + " kWh";
+      document.getElementById("batteryLevel").textContent = lastBattery + "%";
+    }
+
+    function saveData() {
+      localStorage.setItem("solarLogs", document.getElementById("logTable").innerHTML);
+      localStorage.setItem("lastSolar", lastSolar);
+      localStorage.setItem("lastGrid", lastGrid);
+      localStorage.setItem("lastBattery", lastBattery);
+    }
+
+    function loadData() {
+      const tableData = localStorage.getItem("solarLogs");
+      if (tableData) document.getElementById("logTable").innerHTML = tableData;
+
+      lastSolar = Number(localStorage.getItem("lastSolar")) || 0;
+      lastGrid = Number(localStorage.getItem("lastGrid")) || 0;
+      lastBattery = Number(localStorage.getItem("lastBattery")) || 0;
+      updateDashboard();
+    }
+
+    // Simulate real-time variation
+    setInterval(() => {
+      if (lastSolar > 0) {
+        lastSolar += (Math.random() - 0.5) * 0.2; // fluctuate ±0.1 kWh
+        lastGrid += (Math.random() - 0.5) * 0.1;
+        lastBattery += (Math.random() - 0.5) * 2;
+        if (lastBattery > 100) lastBattery = 100;
+        if (lastBattery < 0) lastBattery = 0;
+        updateDashboard();
+      }
+    }, 4000);
+
+    window.onload = loadData;
+  </script>
+</body>
+</html>

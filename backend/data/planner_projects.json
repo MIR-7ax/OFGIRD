@@ -1,0 +1,137 @@
+[
+  {
+    "id": "1763735786319",
+    "createdAt": "2025-11-21T14:36:26.288Z",
+    "updatedAt": "2025-11-21T14:36:26.319Z",
+    "name": "file1",
+    "currency": "INR",
+    "appliances": [
+      {
+        "name": "fan",
+        "watt": 100,
+        "qty": 1,
+        "hrs": 1
+      },
+      {
+        "name": "led",
+        "watt": 10,
+        "qty": 1,
+        "hrs": 5
+      }
+    ],
+    "assumptions": {
+      "sunHours": 5,
+      "losses": 20,
+      "invEff": 92,
+      "autonomy": 1,
+      "dod": 80,
+      "safety": 10
+    },
+    "costs": {
+      "pvCost": 2025,
+      "batCost": 3360,
+      "invCost": 1120,
+      "capex": 7806,
+      "currency": "INR"
+    },
+    "sizing": {
+      "pvSize": 0.045,
+      "batSize": 0.21,
+      "invSize": 0.14,
+      "daily": 0.15,
+      "peak": 110
+    }
+  },
+  {
+    "id": "1763735882416",
+    "createdAt": "2025-11-21T14:38:02.414Z",
+    "updatedAt": "2025-11-21T14:38:02.416Z",
+    "name": "file2",
+    "currency": "INR",
+    "appliances": [
+      {
+        "name": "fan",
+        "watt": 100,
+        "qty": 1,
+        "hrs": 1
+      },
+      {
+        "name": "led",
+        "watt": 10,
+        "qty": 1,
+        "hrs": 5
+      }
+    ],
+    "assumptions": {
+      "sunHours": 5,
+      "losses": 20,
+      "invEff": 92,
+      "autonomy": 1,
+      "dod": 80,
+      "safety": 10
+    },
+    "costs": {
+      "pvCost": 2025,
+      "batCost": 3360,
+      "invCost": 1120,
+      "capex": 7806,
+      "currency": "INR"
+    },
+    "sizing": {
+      "pvSize": 0.045,
+      "batSize": 0.21,
+      "invSize": 0.14,
+      "daily": 0.15,
+      "peak": 110
+    }
+  },
+  {
+    "id": "1763795351257",
+    "createdAt": "2025-11-22T07:09:11.240Z",
+    "updatedAt": "2025-11-22T07:09:11.257Z",
+    "name": "file",
+    "currency": "INR",
+    "appliances": [
+      {
+        "name": "fan",
+        "watt": 100,
+        "qty": 1,
+        "hrs": 1
+      },
+      {
+        "name": "led",
+        "watt": 10,
+        "qty": 1,
+        "hrs": 5
+      },
+      {
+        "name": "fan",
+        "watt": 100,
+        "qty": 1,
+        "hrs": 7
+      }
+    ],
+    "assumptions": {
+      "sunHours": 5,
+      "losses": 20,
+      "invEff": 92,
+      "autonomy": 1,
+      "dod": 80,
+      "safety": 10
+    },
+    "costs": {
+      "pvCost": 11430,
+      "batCost": 18720,
+      "invCost": 2080,
+      "capex": 38676,
+      "currency": "INR"
+    },
+    "sizing": {
+      "pvSize": 0.254,
+      "batSize": 1.17,
+      "invSize": 0.26,
+      "daily": 0.85,
+      "peak": 210
+    }
+  }
+]

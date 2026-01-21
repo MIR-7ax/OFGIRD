@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EcoGrid - Off-Grid Energy Planning & Monitoring</title>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="" crossorigin="anonymous">
+
+  <style>
+    /* ------------------------
+       Variables & Reset
+       ------------------------*/
+    :root{
+      --primary:#0b61d6;      /* Homer-like blue */
+      --primary-600:#0750a8;
+      --accent:#ffd24a;       /* yellow highlight */
+      --teal:#00bfa5;
+      --muted:#6b7280;
+      --bg:#f6f9fc;
+      --card:#ffffff;
+      --glass:rgba(255,255,255,0.6);
+      --radius:12px;
+      --shadow-sm: 0 6px 20px rgba(10,18,35,0.06);
+      --shadow-md: 0 14px 40px rgba(10,18,35,0.09);
+      --ease: cubic-bezier(.2,.9,.3,1);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family: "Roboto", system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial;
+      background:var(--bg);
+      color:#0f1724;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.5;
+      -webkit-text-size-adjust:100%;
+    }
+    a{color:inherit;text-decoration:none}
+    img{display:block;max-width:100%;height:auto}
+
+    /* ------------------------
+       Container helpers
+       ------------------------*/
+    .container{max-width:1200px;margin:0 auto;padding:0 20px}
+
+    /* ------------------------
+       Header / Nav
+       ------------------------*/
+    header{
+      position:sticky;
+      top:0;
+      z-index:60;
+      background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.88));
+      backdrop-filter: blur(6px);
+      border-bottom:1px solid rgba(12,18,25,0.04);
+      box-shadow: 0 6px 20px rgba(12,18,25,0.02);
+    }
+    .nav-inner{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      padding:18px 0;
+    }
+    .logo{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      font-weight:700;
+      color:var(--primary-600);
+      font-family: "Montserrat", sans-serif;
+    }
+    .logo .logo-icon{
+      font-size:20px;
+      color:var(--primary);
+    }
+    .logo-text{ font-size:18px; letter-spacing:-0.3px }
+
+    nav{ display:flex; align-items:center; gap:20px }
+    .nav-links{
+      display:flex; gap:18px; align-items:center; list-style:none;
+    }
+    .nav-links a{
+      color:var(--muted);
+      padding:8px 10px;
+      border-radius:8px;
+      font-weight:500;
+      transition: all 200ms var(--ease);
+      font-size:15px;
+    }
+    .nav-links a:hover, .nav-links a.active{
+      color:var(--primary-600);
+      background:linear-gradient(90deg, rgba(11,97,214,0.06), rgba(11,97,214,0.02));
+      transform:translateY(-2px);
+      box-shadow:var(--shadow-sm);
+    }
+
+    .menu-toggle{ display:none; cursor:pointer; color:var(--muted); font-size:20px }
+
+    /* header CTA (keeps structure/function intact) */
+    .header-cta{
+      padding:10px 14px;
+      background: linear-gradient(90deg,var(--primary),var(--primary-600));
+      color:#fff;
+      border-radius:10px;
+      font-weight:600;
+      box-shadow:0 10px 30px rgba(11,97,214,0.12);
+      font-size:14px;
+      display:inline-flex; gap:8px; align-items:center;
+    }
+
+    /* ------------------------
+       Hero (split layout)
+       ------------------------*/
+    .hero{
+      display:grid;
+      grid-template-columns: 1fr 480px;
+      gap:40px;
+      align-items:center;
+      min-height:72vh;
+      padding:72px 0;
+      position:relative;
+      overflow:visible;
+    }
+
+    /* hero left */
+    .hero-content{ max-width:720px }
+    .hero-kicker{
+      display:inline-block;
+      padding:8px 12px;
+      background: linear-gradient(90deg,var(--teal), rgba(0,191,165,0.9));
+      color:#003233;
+      border-radius:999px;
+      font-weight:700;
+      font-size:12px;
+      margin-bottom:16px;
+      box-shadow:0 6px 18px rgba(0,191,165,0.06);
+    }
+    .hero h1{
+      font-family: "Montserrat", sans-serif;
+      font-size:2.8rem;
+      line-height:1.03;
+      margin-bottom:18px;
+      color: #07223d;
+      letter-spacing:-0.5px;
+    }
+    .hero p{
+      color:var(--muted);
+      font-size:1.03rem;
+      margin-bottom:26px;
+      max-width:60ch;
+    }
+
+    .hero-buttons{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:18px }
+    .btn{
+      display:inline-flex; align-items:center; gap:10px;
+      padding:12px 18px; border-radius:10px; font-weight:700; font-size:15px;
+      transition:all 200ms var(--ease);
+    }
+    .btn-primary{
+      background: linear-gradient(90deg,var(--primary),var(--primary-600));
+      color:#fff; box-shadow:0 12px 30px rgba(11,97,214,0.12);
+    }
+    .btn-primary:hover{ transform:translateY(-4px) }
+    .btn-ghost{
+      background:transparent; color:var(--primary-600);
+      border:1px solid rgba(11,97,214,0.08);
+    }
+    .hero-stats{ display:flex; gap:12px; margin-top:10px; flex-wrap:wrap }
+    .stat{
+      background:var(--card); padding:12px 14px; border-radius:10px; box-shadow:var(--shadow-sm);
+      min-width:120px; text-align:left;
+    }
+    .stat .num{ font-weight:700; color:var(--primary-600); font-size:1.05rem }
+    .stat .label{ color:var(--muted); font-size:0.85rem }
+
+    /* hero right image */
+    .hero-card{
+      border-radius:16px; overflow:hidden; box-shadow:var(--shadow-md);
+      background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.5));
+      border:1px solid rgba(12,18,25,0.04);
+    }
+    .hero-card img{ width:100%; height:100%; display:block; object-fit:cover; min-height:360px }
+
+    /* decorative radial */
+    .hero:before{
+      content:"";
+      position:absolute; right:-120px; top:-40px;
+      width:420px; height:420px;
+      background:radial-gradient(circle at center, rgba(11,97,214,0.07), transparent 38%);
+      pointer-events:none; z-index:0;
+    }
+
+    /* ------------------------
+       Sections
+       ------------------------*/
+    section{ padding:64px 0 }
+    .section-header{ text-align:center; margin-bottom:36px }
+    .section-header h2{ font-family: "Montserrat", sans-serif; font-size:1.9rem; margin-bottom:8px }
+    .section-header p{ color:var(--muted); max-width:760px; margin:0 auto }
+
+    /* features */
+    .feature-grid{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:20px;
+    }
+    .feature-card{
+      background:var(--card); padding:22px; border-radius:14px; box-shadow:var(--shadow-sm);
+      border-left:4px solid rgba(11,97,214,0.06); transition:all 220ms var(--ease);
+    }
+    .feature-card:hover{ transform:translateY(-8px); box-shadow:0 22px 56px rgba(12,18,25,0.08); border-left-color:var(--primary) }
+    .feature-card .icon{ font-size:20px; color:var(--primary); margin-bottom:12px }
+    .feature-card h3{ margin-bottom:8px; font-size:1.05rem }
+    .feature-card p{ color:var(--muted); font-size:0.95rem; line-height:1.6 }
+
+    /* CTA stripe */
+    .cta{
+      display:flex; gap:24px; align-items:center; justify-content:space-between;
+      background:linear-gradient(90deg, rgba(11,97,214,0.04), rgba(0,191,165,0.02));
+      border-radius:14px; padding:28px; box-shadow:var(--shadow-sm)
+    }
+    .cta .cta-left h3{ font-size:1.25rem; margin-bottom:6px }
+    .cta .cta-left p{ color:var(--muted) }
+    .cta .cta-right img{ width:220px; border-radius:10px; box-shadow:var(--shadow-sm) }
+
+    /* testimonials */
+    .testimonial-row{ display:flex; gap:18px; align-items:stretch; margin-top:12px }
+    .testimonial{
+      background:var(--card); padding:20px; border-radius:14px; box-shadow:var(--shadow-sm);
+      display:flex; flex-direction:column; justify-content:space-between;
+    }
+    .testimonial p{ color:var(--muted); font-style:italic }
+    .author{ display:flex; gap:12px; align-items:center; margin-top:12px }
+    .author img{ width:56px; height:56px; object-fit:cover; border-radius:10px }
+
+    /* blog */
+    .blog-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:20px }
+    .blog-card{ background:var(--card); border-radius:12px; overflow:hidden; box-shadow:var(--shadow-sm) }
+    .blog-card .meta{ padding:16px }
+    .blog-date{ color:var(--muted); font-size:0.85rem; margin-bottom:6px }
+    .read-more{ color:var(--primary); font-weight:700 }
+
+    /* newsletter */
+    .newsletter{
+      background:linear-gradient(180deg,var(--card), #fbfdff); border-radius:12px; padding:26px; box-shadow:var(--shadow-sm)
+    }
+    .newsletter-form{ display:flex; gap:12px; max-width:720px; margin:0 auto }
+    .newsletter-form input{
+      flex:1; padding:12px 14px; border-radius:10px; border:1px solid rgba(12,18,25,0.06)
+    }
+    .newsletter-form button{ padding:12px 18px; border-radius:10px; background:linear-gradient(90deg,var(--primary),var(--primary-600)); color:#fff; border:none; font-weight:700 }
+
+    /* footer */
+    footer{
+      background: linear-gradient(180deg,#071a2a,#091426);
+      color: #dfefff;
+      padding:48px 0 28px;
+    }
+    .footer-grid{ display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:24px; max-width:1200px; margin:0 auto; padding:0 20px }
+    .footer h3{ color:var(--accent); margin-bottom:8px }
+    .footer a{ color:rgba(223,239,255,0.9); display:block; margin:8px 0; text-decoration:none }
+
+    .footer-bottom{ border-top:1px solid rgba(255,255,255,0.04); padding-top:18px; display:flex; justify-content:space-between; align-items:center; gap:12px; padding:18px 20px; max-width:1200px; margin:18px auto 0 }
+    .footer-bottom p{ color:rgba(223,239,255,0.9) }
+
+    /* small utilities */
+    .center{text-align:center}
+    .text-muted{ color:var(--muted) }
+
+    /* ------------------------
+       Responsive
+       ------------------------*/
+    @media (max-width:1100px){
+      .hero{grid-template-columns:1fr 380px}
+      .feature-grid{grid-template-columns:repeat(2,1fr)}
+      .blog-grid{grid-template-columns:1fr}
+      .testimonial-row{flex-direction:column}
+      .cta .cta-right{ display:none }
+    }
+    @media (max-width:768px){
+      .nav-links{ display:none; position:fixed; top:72px; right:16px; width:260px; background:linear-gradient(180deg,#fff,#fbfdff); box-shadow:var(--shadow-md); padding:14px; border-radius:12px; flex-direction:column; gap:10px }
+      .nav-links.open{ display:flex }
+      .menu-toggle{ display:block }
+      .hero{ grid-template-columns:1fr; padding:36px 0 }
+      .hero-card{ margin-top:18px }
+      .feature-grid{ grid-template-columns:1fr }
+      .cta{ flex-direction:column; align-items:flex-start }
+      .footer-grid{ grid-template-columns:1fr }
+      .hero h1{ font-size:1.7rem }
+    }
+
+    /* focus outlines */
+    a:focus, button:focus, input:focus{ outline:3px solid rgba(11,97,214,0.12); outline-offset:3px; border-radius:8px }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="container nav-inner">
+      <div class="logo">
+        <span class="logo-icon"><i class="fas fa-solar-panel"></i></span>
+        <span class="logo-text">EcoGrid</span>
+      </div>
+
+      <nav>
+        <div class="menu-toggle" aria-label="Toggle menu" title="Menu"><i class="fas fa-bars"></i></div>
+
+        <!-- NAV LINKS - KEEP EXACT LINK HREFs (functionality preserved) -->
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html" class="active">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="planner.html">Planner</a></li>
+          <li><a href="blogs.html">Blogs</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <main>
+    <section class="hero container" id="home">
+      <div class="hero-content" style="z-index:2">
+        <div class="hero-kicker">Off-grid • Planning • Monitoring</div>
+        <h1>Sustainable Energy Solutions for a Greener Tomorrow</h1>
+        <p>Plan, monitor, and optimize your off-grid energy systems with our cutting-edge tools and expert guidance — designed for individuals, communities and small businesses.</p>
+
+        <div class="hero-buttons">
+          <a href="planner.html" class="btn btn-primary">Start Planning <i class="fas fa-arrow-right"></i></a>
+          <a href="#features" class="btn btn-ghost">Learn More</a>
+        </div>
+
+        <div class="hero-stats" aria-hidden="true">
+          <div class="stat">
+            <div class="num" data-target="500">0</div>
+            <div class="label">Projects Completed</div>
+          </div>
+          <div class="stat">
+            <div class="num" data-target="98">0</div>
+            <div class="label">Client Satisfaction (%)</div>
+          </div>
+          <div class="stat">
+            <div class="num" data-target="15000">0</div>
+            <div class="label">CO₂ Tons Saved</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-card" aria-hidden="true">
+        <!-- high quality royalty-free style image from Unsplash -->
+        <img src="https://images.unsplash.com/photo-1509391366360-2e959784a276?q=80&w=1600&auto=format&fit=crop" alt="Solar panels in a field" />
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features" class="features">
+      <div class="container">
+        <div class="section-header">
+          <h2>Why Choose EcoGrid</h2>
+          <p>Comprehensive tools that cover planning, monitoring, ROI calculation and load management — all in one place.</p>
+        </div>
+
+        <div class="feature-grid">
+          <div class="feature-card">
+            <div class="icon"><i class="fas fa-solar-panel"></i></div>
+            <h3>Advanced Planning Tools</h3>
+            <p>Design custom energy systems based on your location, needs, and available resources with precision.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="icon"><i class="fas fa-chart-line"></i></div>
+            <h3>Real-time Monitoring</h3>
+            <p>Track energy production, consumption, and storage levels with intuitive dashboards and analytics.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="icon"><i class="fas fa-calculator"></i></div>
+            <h3>ROI Calculator</h3>
+            <p>Make informed decisions with detailed financial projections and return on investment analysis.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="icon"><i class="fas fa-bolt"></i></div>
+            <h3>Load Management</h3>
+            <p>Optimize energy usage with smart load balancing and consumption recommendations.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA STRIPE -->
+    <section class="container">
+      <div class="cta">
+        <div class="cta-left">
+          <h3>Ready to Start Your Off-Grid Journey?</h3>
+          <p class="text-muted">Our energy planning tools help you design the perfect system for your needs — efficient, reliable and sustainable.</p>
+          <div style="margin-top:12px">
+            <a href="planner.html" class="btn btn-primary">Try Our Planner <i class="fas fa-arrow-right"></i></a>
+          </div>
+        </div>
+        <div class="cta-right">
+          <img src="https://images.unsplash.com/photo-1497440001374-f26997328c1b?q=80&w=1200&auto=format&fit=crop" alt="Off-grid cabin" />
+        </div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="testimonials">
+      <div class="container">
+        <div class="section-header">
+          <h2>What Our Clients Say</h2>
+          <p>Success stories from people who have transformed their energy independence with EcoGrid</p>
+        </div>
+
+        <div class="testimonial-row">
+          <div class="testimonial">
+            <div><p>"EcoGrid's planning tools helped us design the perfect solar system for our remote cabin. We're now completely energy independent!"</p></div>
+            <div class="author">
+              <img src="https://randomuser.me/api/portraits/women/45.jpg" alt="Sarah Johnson">
+              <div>
+                <strong>Sarah Johnson</strong><br><span class="text-muted">Homeowner, Colorado</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="testimonial">
+            <div><p>"The monitoring dashboard gives us incredible insights into our energy usage patterns. We've optimized our system and saved thousands."</p></div>
+            <div class="author">
+              <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Michael Chen">
+              <div>
+                <strong>Michael Chen</strong><br><span class="text-muted">Small Business Owner</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOG PREVIEW -->
+    <section class="blog">
+      <div class="container">
+        <div class="section-header">
+          <h2>Latest from Our Blog</h2>
+          <p>Stay updated with the latest trends and insights in off-grid energy solutions</p>
+        </div>
+
+        <div class="blog-grid">
+          <article class="blog-card">
+            <img src="https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?q=80&w=1400&auto=format&fit=crop" alt="Solar panel installation">
+            <div class="meta">
+              <div class="blog-date">June 15, 2023</div>
+              <h3>The Future of Solar Storage: What's Coming in 2024</h3>
+              <p class="text-muted">Explore the latest innovations in battery technology that are revolutionizing off-grid living.</p>
+              <a href="blogs.html" class="read-more">Read More <i class="fas fa-long-arrow-alt-right"></i></a>
+            </div>
+          </article>
+
+          <article class="blog-card">
+            <img src="https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?q=80&w=1400&auto=format&fit=crop" alt="Wind turbines">
+            <div class="meta">
+              <div class="blog-date">May 28, 2023</div>
+              <h3>Combining Wind and Solar: The Perfect Hybrid System</h3>
+              <p class="text-muted">Learn how to maximize energy production by leveraging multiple renewable sources.</p>
+              <a href="blogs.html" class="read-more">Read More <i class="fas fa-long-arrow-alt-right"></i></a>
+            </div>
+          </article>
+        </div>
+
+        <div style="text-align:center; margin-top:20px">
+          <a href="blogs.html" class="btn btn-ghost">View All Articles</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEWSLETTER -->
+    <section class="newsletter">
+      <div class="container">
+        <form class="newsletter-form" onsubmit="event.preventDefault(); alert('Thanks — subscription simulated (no backend)')">
+          <input type="email" placeholder="Your email address" required>
+          <button type="submit">Subscribe</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <h3>EcoGrid</h3>
+        <p>Empowering communities and individuals with sustainable off-grid energy solutions through innovative planning and monitoring tools.</p>
+        <div style="margin-top:12px">
+          <a href="#" aria-label="facebook" style="margin-right:10px;color:inherit"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" aria-label="twitter" style="margin-right:10px;color:inherit"><i class="fab fa-twitter"></i></a>
+          <a href="#" aria-label="linkedin" style="margin-right:10px;color:inherit"><i class="fab fa-linkedin-in"></i></a>
+          <a href="#" aria-label="instagram" style="color:inherit"><i class="fab fa-instagram"></i></a>
+        </div>
+      </div>
+
+      <div>
+        <h3>Quick Links</h3>
+        <a href="index.html">Home</a>
+        <a href="about.html">About Us</a>
+        <a href="planner.html">Energy Planner</a>
+        <a href="blogs.html">Blog</a>
+        <a href="contact.html">Contact</a>
+      </div>
+
+      <div>
+        <h3>Resources</h3>
+        <a href="#">Case Studies</a>
+        <a href="#">Energy Guides</a>
+        <a href="#">Calculators</a>
+        <a href="#">FAQs</a>
+      </div>
+
+      <div>
+        <h3>Contact</h3>
+        <a href="#"><i class="fas fa-map-marker-alt" style="width:14px"></i> 123 Energy Way, Sustainable City</a>
+        <a href="#"><i class="fas fa-phone" style="width:14px"></i> (123) 456-7890</a>
+        <a href="mailto:info@ecogrid.com"><i class="fas fa-envelope" style="width:14px"></i> info@ecogrid.com</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2025 EcoGrid - Off-Grid Energy Planning & Monitoring. All rights reserved.</p>
+      <div class="footer-legal">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPTS -->
+  <script>
+    // Mobile menu toggle (keeps your nav links & behavior intact)
+    const menuToggle = document.querySelector('.menu-toggle');
+    const navLinks = document.getElementById('navLinks');
+    menuToggle?.addEventListener('click', () => {
+      navLinks.classList.toggle('open');
+      menuToggle.classList.toggle('active');
+    });
+
+    // Smooth scroll for anchor links that point to in-page ids
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click', function(e){
+        const href = this.getAttribute('href');
+        if(href.length > 1 && document.querySelector(href)){
+          e.preventDefault();
+          document.querySelector(href).scrollIntoView({behavior:'smooth', block:'start'});
+          // close mobile nav if open
+          navLinks.classList.remove('open');
+        }
+      });
+    });
+
+    // Simple active link on scroll (for top nav)
+    const sections = document.querySelectorAll('main section[id], header'); // sections in main
+    const navItems = document.querySelectorAll('.nav-links a');
+
+    function onScroll() {
+      const fromTop = window.scrollY + 120;
+      navItems.forEach(link => {
+        const href = link.getAttribute('href');
+        if(!href || !href.startsWith('#')) return;
+        const section = document.querySelector(href);
+        if(section) {
+          if(section.offsetTop <= fromTop && (section.offsetTop + section.offsetHeight) > fromTop) {
+            navItems.forEach(i => i.classList.remove('active'));
+            link.classList.add('active');
+          }
+        }
+      });
+    }
+    window.addEventListener('scroll', onScroll, {passive:true});
+    onScroll();
+
+    // Animated stat counters when visible
+    const counters = document.querySelectorAll('.stat .num');
+    const speed = 70; // lower -> faster
+
+    function animateCounters() {
+      counters.forEach(counter => {
+        const target = +counter.getAttribute('data-target');
+        const current = +counter.innerText || 0;
+        const increment = Math.ceil(target / speed);
+        if(current < target) {
+          counter.innerText = Math.min(current + increment, target);
+          setTimeout(animateCounters, 35);
+        } else {
+          counter.innerText = target.toLocaleString();
+        }
+      });
+    }
+
+    // Use IntersectionObserver to trigger once when visible
+    if('IntersectionObserver' in window){
+      const obs = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if(entry.isIntersecting){
+            animateCounters();
+            observer.disconnect();
+          }
+        });
+      }, {threshold:0.35});
+      const heroStats = document.querySelector('.hero-stats');
+      if(heroStats) obs.observe(heroStats);
+    } else {
+      // fallback
+      animateCounters();
+    }
+  </script>
+</body>
+</html>

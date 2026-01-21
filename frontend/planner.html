@@ -1,0 +1,809 @@
+<!doctype html>
+  <html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Off-Grid Energy Planner — Wizard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+      :root{--primary:#0b61d6;--primary-600:#0750a8;--accent:#ffd24a;--teal:#00bfa5;--muted:#6b7280;--bg:#f6f9fc;--card:#ffffff;--glass:rgba(255,255,255,0.6);--radius:12px;--shadow-sm:0 6px 20px rgba(10,18,35,0.06);--shadow-md:0 14px 40px rgba(10,18,35,0.09);--ease:cubic-bezier(.2,.9,.3,1)}
+      *{box-sizing:border-box;margin:0;padding:0}
+      html,body{height:100%}
+      body{font-family:"Roboto",system-ui,-apple-system,"Segoe UI","Helvetica Neue",Arial;background:var(--bg);color:#0f1724;line-height:1.5;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+      a{color:inherit;text-decoration:none}
+      img{display:block;max-width:100%;height:auto}
+      .container{max-width:1200px;margin:0 auto;padding:0 20px}
+      header{position:sticky;top:0;z-index:60;background:linear-gradient(180deg,rgba(255,255,255,0.95),rgba(255,255,255,0.88));backdrop-filter:blur(6px);border-bottom:1px solid rgba(12,18,25,0.04);box-shadow:0 6px 20px rgba(12,18,25,0.02)}
+      .nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
+      .logo{display:flex;align-items:center;gap:12px;font-weight:700;color:var(--primary-600);font-family:"Montserrat",sans-serif}
+      .logo .logo-icon{font-size:20px;color:var(--primary)}
+      .logo-text{font-size:18px;letter-spacing:-0.3px}
+      nav{display:flex;align-items:center;gap:20px}
+      .nav-links{display:flex;gap:18px;align-items:center;list-style:none}
+      .nav-links a{color:var(--muted);padding:8px 10px;border-radius:8px;font-weight:500;transition:all 200ms var(--ease);font-size:15px}
+      .nav-links a:hover,.nav-links a.active{color:var(--primary-600);background:linear-gradient(90deg,rgba(11,97,214,0.06),rgba(11,97,214,0.02));transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+      .menu-toggle{display:none;cursor:pointer;color:var(--muted);font-size:20px}
+      footer{background:linear-gradient(180deg,#071a2a,#091426);color:#dfefff;padding:48px 0 28px;margin-top:24px}
+      .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:24px;max-width:1200px;margin:0 auto;padding:0 20px}
+      .footer-bottom{border-top:1px solid rgba(255,255,255,0.04);padding-top:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;max-width:1200px;margin:18px auto 0}
+      @media (max-width:768px){.nav-links{display:none;position:fixed;top:72px;right:16px;width:260px;background:linear-gradient(180deg,#fff,#fbfdff);box-shadow:var(--shadow-md);padding:14px;border-radius:12px;flex-direction:column;gap:10px}.nav-links.open{display:flex}.menu-toggle{display:block}.footer-grid{grid-template-columns:1fr}}
+    </style>
+    <style>
+      :root{
+        --bg:#f4f7fb; --card:#fff; --accent:#ff8a00; --blue:#2b6fb3; --muted:#6b7280; --danger:#e04646; --success:#1f8f4b;
+        --container:900px;
+      }
+      *{box-sizing:border-box}
+      body{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; margin:0; background:var(--bg); color:#0f1724}
+      .wrap{max-width:var(--container); margin:28px auto; padding:18px}
+      .wizard-header{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+      .wizard-header h1{margin:0;font-size:20px}
+      .wizard-header p{margin:0;color:var(--muted);font-size:13px}
+      .card{background:var(--card); border-radius:12px; padding:18px; box-shadow:0 6px 18px rgba(15,23,36,0.06);}
+
+      /* Wizard */
+      .steps{display:flex;gap:8px;margin:12px 0 18px}
+      .step{flex:1;padding:8px 10px;border-radius:8px;text-align:center;font-size:13px;background:#eef3fb;color:var(--muted)}
+      .step.active{background:linear-gradient(90deg,var(--blue),#4da0ff); color:white; font-weight:600}
+      .step.done{background:linear-gradient(90deg,#d6fff4,#ddf7ff); color:var(--blue)}
+
+      .wizard-panel{margin-top:14px}
+      .row{display:flex;gap:12px}
+      .col{flex:1}
+      label{display:block;font-size:13px;margin-bottom:6px;color:#123}
+      input[type=text], input[type=number], select{width:100%;padding:10px;border-radius:8px;border:1px solid #d1d5db;font-size:14px}
+      input:focus{outline:none; border-color:var(--blue); box-shadow:0 0 6px rgba(43,111,179,0.12)}
+      .small{font-size:12px;color:var(--muted)}
+
+      .appliance-list{margin-top:12px}
+      .appliance-item{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;background:#fbfdff;border:1px solid #e6eef9;margin-bottom:8px}
+      .appliance-item .info{font-size:14px}
+      .actions{display:flex;gap:8px}
+      /* Ensure planner buttons ignore global site button styles */
+      .btn{padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:600;box-shadow:none;position:static;overflow:visible;background:transparent;color:inherit}
+      .btn::before{content:none}
+      .btn.primary{background:var(--blue);color:white}
+      .btn.ghost{background:transparent;border:1px solid #d1d5db;color:inherit}
+      .btn.danger{background:var(--danger);color:white}
+      .btn:disabled{opacity:0.6;cursor:not-allowed}
+
+      .muted{color:var(--muted);font-size:13px}
+      .result{margin-top:12px;padding:10px;border-radius:8px;background:#fbfcff;border-left:4px solid var(--blue)}
+
+      .error{color:var(--danger);font-size:13px;margin-top:6px}
+      input.invalid{border-color:var(--danger); box-shadow:0 0 6px rgba(224,70,70,0.08)}
+
+      /* summary table */
+      table{width:100%;border-collapse:collapse;margin-top:10px}
+      th,td{padding:10px;text-align:left;border-bottom:1px dashed #eef2f7;font-size:14px}
+      th{color:var(--muted);font-weight:600}
+
+      /* responsive */
+      @media (max-width:720px){
+        .row{flex-direction:column}
+        .wizard-header{flex-direction:column;align-items:flex-start}
+      }
+    
+      .right-top{display:flex;gap:8px;margin-left:auto;align-items:center}
+      .info-icon{display:inline-block;width:18px;height:18px;border-radius:50%;background:#eef3fb;color:var(--blue);text-align:center;line-height:18px;font-size:12px;margin-left:6px}
+
+      footer{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+      .tooltip{display:inline-block;position:relative}
+      .tooltip .tip{position:absolute;left:0;bottom:calc(100% + 8px); background:#0f1724;color:white;padding:8px;border-radius:6px;font-size:12px;white-space:nowrap;display:none}
+      .tooltip:hover .tip{display:block}
+
+      .currency-toggle{display:flex;gap:6px;align-items:center}
+      .tag{font-size:12px;padding:6px 8px;border-radius:20px;background:#f1f5f9}
+
+      /* Toast */
+      #toast{ position:fixed; bottom:30px; left:50%; transform:translateX(-50%); padding:12px 16px; background:#333; color:#fff; border-radius:8px; box-shadow:var(--shadow); z-index:100; visibility:hidden; opacity:0; transition:opacity 200ms var(--ease), visibility 0s linear 200ms; }
+      #toast.show{ visibility:visible; opacity:1; transition:opacity 200ms var(--ease); }
+      #toast .action{ margin-left:12px; background:#eef3fb; color:var(--blue); border:1px solid #d1d5db; border-radius:6px; padding:6px 10px; cursor:pointer; }
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container nav-inner">
+        <div class="logo">
+          <a href="index.html">
+            <span class="logo-icon"><i class="fas fa-solar-panel"></i></span>
+            <span class="logo-text">EcoGrid</span>
+          </a>
+        </div>
+        <nav>
+          <div class="menu-toggle">
+            <i class="fas fa-bars"></i>
+          </div>
+          <ul class="nav-links" id="navLinks">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="planner.html" class="active">Planner</a></li>
+            <li><a href="solar-monitor.html">Solar Monitor</a></li>
+            <li><a href="blogs.html">Blogs</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <div class="wrap">
+      <div class="wizard-header">
+        <div>
+          <h1>🌞 Off-Grid Energy Planner</h1>
+          <p>Step-by-step wizard — appliance list, system assumptions, costs, and summary. Inputs validated and saved locally.</p>
+        </div>
+        <div class="right-top"></div>
+      </div>
+
+      <div class="card">
+        <div class="steps" id="steps">
+          <div class="step active" data-step="1">1. Appliances</div>
+          <div class="step" data-step="2">2. Assumptions</div>
+          <div class="step" data-step="3">3. Costs</div>
+          <div class="step" data-step="4">4. Summary</div>
+        </div>
+
+        <!-- Panels -->
+        <div class="wizard-panel" id="panel-1">
+          <h3>Appliances</h3>
+          <p class="muted">Add each appliance you want powered by the off-grid system. All fields required.</p>
+          <div class="row" style="margin-top:10px">
+            <div class="col">
+              <label>Appliance name <span class="small muted">(e.g. LED bulb)</span></label>
+              <input id="appliance-name" type="text" placeholder="Appliance name">
+              <div id="err-name" class="error" style="display:none"></div>
+            </div>
+            <div style="width:130px">
+              <label>Wattage (W)</label>
+              <input id="appliance-watt" type="number" placeholder="W" min="0">
+              <div id="err-watt" class="error" style="display:none"></div>
+            </div>
+            <div style="width:120px">
+              <label>Qty</label>
+              <input id="appliance-qty" type="number" min="1" value="1">
+              <div id="err-qty" class="error" style="display:none"></div>
+            </div>
+            <div style="width:140px">
+              <label>Hours/day</label>
+              <input id="appliance-hours" type="number" min="0" step="0.1" value="1">
+              <div id="err-hours" class="error" style="display:none"></div>
+    </div>
+  </div>
+          <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+            <button class="btn primary" id="add-appliance">➕ Add Appliance</button>
+            <button class="btn ghost" id="clear-form">Clear</button>
+            <div class="muted" id="appliance-count">0 appliances added</div>
+          </div>
+
+          <div class="appliance-list" id="appliance-list"></div>
+
+          <div class="result">
+            <div>Total daily energy: <strong id="daily-energy">0.00</strong> kWh</div>
+            <div style="margin-top:6px">Peak load: <strong id="peak-load">0</strong> W</div>
+          </div>
+
+        </div>
+
+        <div class="wizard-panel" id="panel-2" style="display:none">
+          <h3>System Assumptions</h3>
+          <p class="muted">These parameters influence sizing. Hover the info icons for help.</p>
+          <div class="row" style="margin-top:10px">
+            <div class="col">
+              <label>Average sun hours/day <span class="info-icon tooltip">i<span class="tip">Effective equivalent full-sun hours/day. Typical: 3-6.</span></span></label>
+              <input id="sun-hours" type="number" min="0" step="0.1" value="5">
+              <div id="err-sun" class="error" style="display:none"></div>
+            </div>
+            <div class="col">
+              <label>System losses (%) <span class="info-icon tooltip">i<span class="tip">Include wiring, mismatch, dirt. Typical 10-30%.</span></span></label>
+              <input id="losses" type="number" min="0" max="100" step="1" value="20">
+              <div id="err-losses" class="error" style="display:none"></div>
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <div class="col">
+              <label>Inverter efficiency (%) <span class="info-icon tooltip">i<span class="tip">Converter efficiency. Typical 90-97%.</span></span></label>
+              <input id="inv-eff" type="number" min="50" max="100" step="0.1" value="92">
+              <div id="err-inv" class="error" style="display:none"></div>
+            </div>
+            <div class="col">
+              <label>Autonomy (days) <span class="info-icon tooltip">i<span class="tip">Days of storage required without sun.</span></span></label>
+              <input id="autonomy" type="number" min="0" step="0.1" value="1">
+              <div id="err-autonomy" class="error" style="display:none"></div>
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <div class="col">
+              <label>Depth of Discharge (%) <span class="info-icon tooltip">i<span class="tip">Usable battery percent (DoD). Li-ion ~80-90, Lead ~50.</span></span></label>
+              <input id="dod" type="number" min="1" max="100" step="1" value="80">
+              <div id="err-dod" class="error" style="display:none"></div>
+            </div>
+            <div class="col">
+              <label>Safety margin (%) <span class="info-icon tooltip">i<span class="tip">Extra buffer for sizing. Typical 10-25%.</span></span></label>
+              <input id="safety" type="number" min="0" max="100" step="1" value="10">
+              <div id="err-safety" class="error" style="display:none"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wizard-panel" id="panel-3" style="display:none">
+          <h3>Cost Assumptions</h3>
+          <p class="muted">Enter cost rates in selected currency.</p>
+          <div class="row" style="margin-top:10px">
+            <div class="col">
+              <label>PV cost (per Wp)</label>
+              <input id="pv-rate" type="number" min="0" value="45">
+              <div id="err-pv" class="error" style="display:none"></div>
+            </div>
+            <div class="col">
+              <label>Battery cost (per kWh)</label>
+              <input id="bat-rate" type="number" min="0" value="16000">
+              <div id="err-bat" class="error" style="display:none"></div>
+            </div>
+            <div class="col">
+              <label>Inverter cost (per kW)</label>
+              <input id="inv-rate" type="number" min="0" value="8000">
+              <div id="err-inv-rate" class="error" style="display:none"></div>
+            </div>
+          </div>
+          <div style="margin-top:10px">
+            <label>BOS (%)</label>
+            <input id="bos" type="number" min="0" max="100" value="20">
+            <div id="err-bos" class="error" style="display:none"></div>
+          </div>
+        </div>
+
+        <div class="wizard-panel" id="panel-4" style="display:none">
+          <h3>Summary & Results</h3>
+          <p class="muted">Final sizing and cost. Use the currency selector top-right to switch values.</p>
+
+          <div class="result">
+            <table>
+              <tr><th>Metric</th><th>Value</th></tr>
+              <tr><td>Total daily energy</td><td><strong id="out-daily">0.00 kWh</strong></td></tr>
+              <tr><td>Peak load</td><td><strong id="out-peak">0 W</strong></td></tr>
+              <tr><td>PV size (nominal)</td><td><strong id="out-pv">- kW</strong></td></tr>
+              <tr><td>Battery capacity</td><td><strong id="out-bat">- kWh</strong></td></tr>
+              <tr><td>Inverter size</td><td><strong id="out-inv">- kW</strong></td></tr>
+            </table>
+
+            <div style="margin-top:10px">
+              <table>
+                <tr><th>Cost item</th><th>Estimate</th></tr>
+                <tr><td>PV</td><td id="cost-pv">-</td></tr>
+                <tr><td>Battery</td><td id="cost-bat">-</td></tr>
+                <tr><td>Inverter</td><td id="cost-inv">-</td></tr>
+                <tr><td><strong>Total CAPEX</strong></td><td id="cost-total"><strong>-</strong></td></tr>
+              </table>
+            </div>
+            <div style="margin-top:12px; display:flex; gap:8px; align-items:center">
+              <input id="plan-name" type="text" placeholder="Plan name (optional)" style="flex:1; padding:8px; border-radius:8px; border:1px solid #d1d5db" />
+              <button class="btn primary" id="btn-save">💾 Save Plan</button>
+            </div>
+
+            <div class="result" style="margin-top:12px">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <h4 style="margin:0">Saved Plans</h4>
+                <button class="btn ghost"<button id="export-plans-btn">Export Saved Plans</button>
+          <button id="clear-plans-btn" class="ghost">Clear All Plans</button>
+              </div>
+              <div id="saved-plans-list" class="appliance-list"></div>
+            </div>
+          </div>
+
+        </div>
+
+        <footer>
+          <button class="btn ghost" id="btn-prev">◀ Prev</button>
+          <button class="btn ghost" id="btn-reset">Reset All</button>
+          <button class="btn primary" id="btn-next">Next ▶</button>
+        </footer>
+
+      </div>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      let undoPlansTimer = null;
+      let clearedPlansBackup = null;
+
+      function showToast(message, { actionLabel, onAction, duration = 4000 } = {}){
+        const toast = document.getElementById('toast');
+        toast.innerHTML = '';
+        const span = document.createElement('span');
+        span.textContent = message;
+        toast.appendChild(span);
+        if (actionLabel && typeof onAction === 'function'){
+          const btn = document.createElement('button');
+          btn.className = 'action';
+          btn.textContent = actionLabel;
+          btn.addEventListener('click', () => {
+            clearTimeout(undoPlansTimer);
+            undoPlansTimer = null;
+            onAction();
+            hideToast();
+          });
+          toast.appendChild(btn);
+        }
+        toast.classList.add('show');
+        if (duration && !actionLabel){
+          setTimeout(() => hideToast(), duration);
+        }
+      }
+
+      function hideToast(){
+        const toast = document.getElementById('toast');
+        toast.classList.remove('show');
+        toast.innerHTML = '';
+      }
+      // --- state & helpers ---
+      const stateKey = 'offgrid_v2_state_v1';
+      let state = {
+        appliances: [],
+        assumptions: { sunHours:5, losses:20, invEff:92, autonomy:1, dod:80, safety:10 },
+        costs: { pvRate:45, batRate:16000, invRate:8000, bos:20 },
+        currency: 'INR',
+        currentStep:1
+      };
+
+      function loadState(){
+        try{ const raw = localStorage.getItem(stateKey); if(raw) state = JSON.parse(raw); }catch(e){}
+      }
+      function saveState(){ localStorage.setItem(stateKey, JSON.stringify(state)); }
+
+      // initialize UI references
+      const steps = Array.from(document.querySelectorAll('.step'));
+      const panels = {1:document.getElementById('panel-1'),2:document.getElementById('panel-2'),3:document.getElementById('panel-3'),4:document.getElementById('panel-4')};
+
+      // form elems
+      const applianceName = document.getElementById('appliance-name');
+      const applianceWatt = document.getElementById('appliance-watt');
+      const applianceQty = document.getElementById('appliance-qty');
+      const applianceHours = document.getElementById('appliance-hours');
+      const addApplianceBtn = document.getElementById('add-appliance');
+      const clearFormBtn = document.getElementById('clear-form');
+      const applianceListEl = document.getElementById('appliance-list');
+      const applianceCount = document.getElementById('appliance-count');
+
+      // assumption elems
+      const sunHours = document.getElementById('sun-hours');
+      const losses = document.getElementById('losses');
+      const invEff = document.getElementById('inv-eff');
+      const autonomy = document.getElementById('autonomy');
+      const dod = document.getElementById('dod');
+      const safety = document.getElementById('safety');
+
+      // cost elems
+      const pvRate = document.getElementById('pv-rate');
+      const batRate = document.getElementById('bat-rate');
+      const invRate = document.getElementById('inv-rate');
+      const bos = document.getElementById('bos');
+
+      // outputs
+      const dailyEnergyOut = document.getElementById('daily-energy');
+      const peakLoadOut = document.getElementById('peak-load');
+      const outDaily = document.getElementById('out-daily');
+      const outPeak = document.getElementById('out-peak');
+      const outPV = document.getElementById('out-pv');
+      const outBAT = document.getElementById('out-bat');
+      const outINV = document.getElementById('out-inv');
+      const costPVOut = document.getElementById('cost-pv');
+      const costBATOut = document.getElementById('cost-bat');
+      const costINVOut = document.getElementById('cost-inv');
+      const costTotalOut = document.getElementById('cost-total');
+
+      // nav
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnReset = document.getElementById('btn-reset');
+
+      // errors
+      const errs = {
+        name:document.getElementById('err-name'), watt:document.getElementById('err-watt'), qty:document.getElementById('err-qty'), hours:document.getElementById('err-hours'),
+        sun:document.getElementById('err-sun'), losses:document.getElementById('err-losses'), inv:document.getElementById('err-inv'), autonomy:document.getElementById('err-autonomy'), dod:document.getElementById('err-dod'), safety:document.getElementById('err-safety'),
+        pv:document.getElementById('err-pv'), bat:document.getElementById('err-bat'), invRate:document.getElementById('err-inv-rate'), bos:document.getElementById('err-bos')
+      };
+
+      // currency
+      //document.querySelectorAll('input[name="currency"]').forEach(r=>r.addEventListener('change',()=>{ state.currency=r.value; saveState(); renderSummary(); }));
+
+      // init load
+      loadState();
+      applyStateToUI();
+      renderAppliances();
+      renderSummary();
+      updateSteps();
+
+      // --- appliance functions ---
+      let editIndex = -1;
+      addApplianceBtn.addEventListener('click', ()=>{
+        clearApplianceErrors();
+        const name = applianceName.value.trim();
+        const watt = parseFloat(applianceWatt.value);
+        const qty = parseInt(applianceQty.value);
+        const hrs = parseFloat(applianceHours.value);
+
+        let valid = true;
+        if(!name){ errs.name.style.display='block'; errs.name.innerText='Please enter a name.'; applianceName.classList.add('invalid'); valid=false; }
+        if(!isFinite(watt) || watt<=0){ errs.watt.style.display='block'; errs.watt.innerText='Enter wattage > 0.'; applianceWatt.classList.add('invalid'); valid=false; }
+        if(!isFinite(qty) || qty<=0){ errs.qty.style.display='block'; errs.qty.innerText='Qty must be >= 1.'; applianceQty.classList.add('invalid'); valid=false; }
+        if(!isFinite(hrs) || hrs<0){ errs.hours.style.display='block'; errs.hours.innerText='Hours must be >= 0.'; applianceHours.classList.add('invalid'); valid=false; }
+
+        if(!valid) return;
+
+        const item = { name, watt, qty, hrs };
+        if(editIndex>=0){ state.appliances[editIndex]=item; editIndex=-1; addApplianceBtn.innerText='➕ Add Appliance'; }
+        else state.appliances.push(item);
+        saveState();
+        applyStateToUI();
+        renderAppliances();
+        clearApplianceForm();
+      });
+
+      clearFormBtn.addEventListener('click', clearApplianceForm);
+
+      function clearApplianceForm(){ applianceName.value=''; applianceWatt.value=''; applianceQty.value=1; applianceHours.value=1; clearApplianceErrors(); editIndex=-1; addApplianceBtn.innerText='➕ Add Appliance'; }
+      function clearApplianceErrors(){ for(const k of ['name','watt','qty','hours']){ errs[k].style.display='none'; } [applianceName,applianceWatt,applianceQty,applianceHours].forEach(el=>el.classList.remove('invalid')) }
+
+      function renderAppliances(){
+        applianceListEl.innerHTML='';
+        let daily=0, peak=0;
+        state.appliances.forEach((a,i)=>{
+          const energy = (a.watt * a.qty * a.hrs)/1000;
+          daily += energy; peak += a.watt * a.qty;
+          const item = document.createElement('div'); item.className='appliance-item';
+          item.innerHTML = `<div class="info"><strong>${escapeHtml(a.name)}</strong><div class="small muted">${a.watt} W × ${a.qty} × ${a.hrs} h = ${energy.toFixed(2)} kWh</div></div>`;
+          const act = document.createElement('div'); act.className='actions';
+          const edit = document.createElement('button'); edit.className='btn ghost'; edit.innerText='Edit'; edit.addEventListener('click',()=>{ populateForEdit(i)});
+          const del = document.createElement('button'); del.className='btn danger'; del.innerText='Delete'; del.addEventListener('click',()=>{ if(confirm('Delete this appliance?')){ state.appliances.splice(i,1); saveState(); renderAppliances(); applyStateToUI(); } });
+          act.appendChild(edit); act.appendChild(del);
+          item.appendChild(act);
+          applianceListEl.appendChild(item);
+        });
+        dailyEnergyOut.innerText = daily.toFixed(2);
+        peakLoadOut.innerText = peak;
+        applianceCount.innerText = `${state.appliances.length} appliance${state.appliances.length!==1?'s':''} added`;
+        saveState();
+        renderSummary();
+      }
+
+      function populateForEdit(i){ const a = state.appliances[i]; applianceName.value=a.name; applianceWatt.value=a.watt; applianceQty.value=a.qty; applianceHours.value=a.hrs; editIndex=i; addApplianceBtn.innerText='Save Changes'; }
+
+      // --- calculations ---
+      function calculateSizing(){
+        const daily = parseFloat(dailyEnergyOut.innerText)||0;
+        const sH = parseFloat(sunHours.value)||0;
+        const loss = parseFloat(losses.value)/100 || 0;
+        const inv = (parseFloat(invEff.value)/100) || 1;
+        const auto = parseFloat(autonomy.value) || 0;
+        const d = (parseFloat(dod.value)/100) || 0.8;
+        const safetyPct = parseFloat(safety.value)/100 || 0;
+        const peak = parseFloat(peakLoadOut.innerText) || 0;
+
+        // validation on assumptions
+        const errors = [];
+        if(!isFinite(sH) || sH<=0){ errs.sun.style.display='block'; errs.sun.innerText='Enter sun hours > 0'; document.getElementById('sun-hours').classList.add('invalid'); errors.push('sun'); }
+        else{ errs.sun.style.display='none'; document.getElementById('sun-hours').classList.remove('invalid'); }
+        if(!isFinite(loss) || loss<0 || loss>=1){ errs.losses.style.display='block'; errs.losses.innerText='Enter 0-99'; document.getElementById('losses').classList.add('invalid'); errors.push('losses'); }
+        else{ errs.losses.style.display='none'; document.getElementById('losses').classList.remove('invalid'); }
+        if(!isFinite(inv) || inv<=0 || inv>1){ errs.inv.style.display='block'; errs.inv.innerText='Enter inverter efficiency 50-100'; document.getElementById('inv-eff').classList.add('invalid'); errors.push('inv'); }
+        else{ errs.inv.style.display='none'; document.getElementById('inv-eff').classList.remove('invalid'); }
+        if(!isFinite(auto) || auto<0){ errs.autonomy.style.display='block'; errs.autonomy.innerText='Autonomy must be >= 0'; document.getElementById('autonomy').classList.add('invalid'); errors.push('auto'); }
+        else{ errs.autonomy.style.display='none'; document.getElementById('autonomy').classList.remove('invalid'); }
+        if(!isFinite(d) || d<=0 || d>1){ errs.dod.style.display='block'; errs.dod.innerText='DoD 1-100'; document.getElementById('dod').classList.add('invalid'); errors.push('dod'); }
+        else{ errs.dod.style.display='none'; document.getElementById('dod').classList.remove('invalid'); }
+
+        if(errors.length) return null;
+
+        // PV size: include safety margin and system losses and inverter eff
+        // PV (kW) = dailyEnergy / (sunHours * (1 - losses) * invEff)  then add safety
+        let pvSize = daily / (sH * (1 - loss) * inv);
+        pvSize = pvSize * (1 + safetyPct);
+
+        // Battery: (daily * autonomy) / DoD -> kWh, then add safety
+        let batSize = (daily * auto) / d;
+        batSize = batSize * (1 + safetyPct);
+
+        // inverter: peak + surge margin (25%)
+        let invSize = (peak * 1.25) / 1000; // kW
+        invSize = Math.max(invSize, 0.1);
+
+        return { pvSize: Number(pvSize.toFixed(3)), batSize: Number(batSize.toFixed(2)), invSize: Number(invSize.toFixed(2)), daily, peak };
+      }
+
+      function calculateCosts(sizing){
+        if(!sizing) return null;
+        const currency =  'INR';
+        const ratePV = parseFloat(pvRate.value)||0; // per Wp
+        const rateBat = parseFloat(batRate.value)||0; // per kWh
+        const rateInv = parseFloat(invRate.value)||0; // per kW
+        const bosPct = parseFloat(bos.value)/100||0;
+
+        // PV cost: pvSize(kW) * 1000 (Wp) * rate
+        const pvCost = sizing.pvSize * 1000 * ratePV;
+        const batCost = sizing.batSize * rateBat;
+        const invCost = sizing.invSize * rateInv;
+        const capex = (pvCost + batCost + invCost) * (1 + bosPct);
+
+        return { pvCost, batCost, invCost, capex, currency };
+      }
+
+      function renderSummary(){
+        const sizing = calculateSizing();
+        const costs = calculateCosts(sizing);
+        // outputs
+        outDaily.innerText = (sizing? sizing.daily.toFixed(2): '0.00') + ' kWh';
+        outPeak.innerText = (sizing? sizing.peak: 0) + ' W';
+        outPV.innerText = sizing? sizing.pvSize + ' kW' : '-';
+        outBAT.innerText = sizing? sizing.batSize + ' kWh' : '-';
+        outINV.innerText = sizing? sizing.invSize + ' kW' : '-';
+
+        // currency formatting
+        const cur =  'INR';
+        const fmt = (v)=>{
+          if(!isFinite(v)) return '-';
+          if(cur==='INR') return '₹' + Math.round(v).toLocaleString('en-IN');
+          return '$' + Math.round(v).toLocaleString('en-US');
+        };
+
+        costPVOut.innerText = costs? fmt(costs.pvCost) : '-';
+        costBATOut.innerText = costs? fmt(costs.batCost) : '-';
+        costINVOut.innerText = costs? fmt(costs.invCost) : '-';
+        costTotalOut.innerText = costs? fmt(costs.capex) : '-';
+
+        // also update top-level small outputs
+        dailyEnergyOut.innerText = sizing? sizing.daily.toFixed(2) : '0.00';
+        peakLoadOut.innerText = sizing? sizing.peak : 0;
+
+        saveState();
+      }
+
+      // --- navigation & UI ---
+      btnNext.addEventListener('click', ()=>{ if(state.currentStep<4){ if(validateStep(state.currentStep)){ state.currentStep++; updateSteps(); } } else { alert('You are at the final step.'); } });
+      btnPrev.addEventListener('click', ()=>{ if(state.currentStep>1){ state.currentStep--; updateSteps(); } });
+      btnReset.addEventListener('click', ()=>{ if(confirm('Reset everything and clear saved data?')){ localStorage.removeItem(stateKey); state = { appliances: [], assumptions:{ sunHours:5, losses:20, invEff:92, autonomy:1, dod:80, safety:10 }, costs:{ pvRate:45, batRate:16000, invRate:8000, bos:20 }, currency:'INR', currentStep:1 }; applyStateToUI(); renderAppliances(); renderSummary(); updateSteps(); } });
+
+      function updateSteps(){
+        steps.forEach(s=>{ s.classList.remove('active'); s.classList.remove('done'); });
+        for(const s of steps){ const n = parseInt(s.getAttribute('data-step'));
+          if(n < state.currentStep) s.classList.add('done');
+          if(n === state.currentStep) s.classList.add('active');
+        }
+        Object.keys(panels).forEach(k=> panels[k].style.display = (parseInt(k)===state.currentStep)? 'block':'none');
+        // update nav button text
+        btnPrev.disabled = state.currentStep===1;
+        btnNext.innerText = state.currentStep===4 ? 'Finish' : 'Next ▶';
+        if(state.currentStep===4){ loadSavedPlans(); }
+        // if leaving panel 1 ensure at least one appliance before moving to assumptions
+        saveState();
+        renderSummary();
+      }
+
+      function validateStep(step){
+        if(step===1){ if(state.appliances.length===0){ alert('Please add at least one appliance before continuing.'); return false; } return true; }
+        if(step===2){ // validate assumptions fields
+          // use calculateSizing to run validations; it returns null if invalid
+          const sizing = calculateSizing(); if(sizing===null){ alert('Please fix highlighted inputs in Assumptions.'); return false; } return true; }
+        if(step===3){ // validate cost inputs
+          let valid=true;
+          if(!(parseFloat(pvRate.value)>0)){ errs.pv.style.display='block'; errs.pv.innerText='Enter PV rate > 0'; pvRate.classList.add('invalid'); valid=false;} else{ errs.pv.style.display='none'; pvRate.classList.remove('invalid'); }
+          if(!(parseFloat(batRate.value)>0)){ errs.bat.style.display='block'; errs.bat.innerText='Enter battery rate > 0'; batRate.classList.add('invalid'); valid=false;} else{ errs.bat.style.display='none'; batRate.classList.remove('invalid'); }
+          if(!(parseFloat(invRate.value)>0)){ errs.invRate.style.display='block'; errs.invRate.innerText='Enter inverter rate > 0'; invRate.classList.add('invalid'); valid=false;} else{ errs.invRate.style.display='none'; invRate.classList.remove('invalid'); }
+          if(!(parseFloat(bos.value)>=0)){ errs.bos.style.display='block'; errs.bos.innerText='Enter BOS 0-100'; bos.classList.add('invalid'); valid=false;} else{ errs.bos.style.display='none'; bos.classList.remove('invalid'); }
+          if(valid){ // save cost values
+            state.costs.pvRate = parseFloat(pvRate.value); state.costs.batRate = parseFloat(batRate.value); state.costs.invRate = parseFloat(invRate.value); state.costs.bos = parseFloat(bos.value); saveState(); renderSummary(); }
+          return valid;
+        }
+        return true;
+      }
+
+      // apply state values to UI on load
+      function applyStateToUI(){
+        // appliances handled separately
+        sunHours.value = state.assumptions.sunHours || 5;
+        losses.value = state.assumptions.losses || 20;
+        invEff.value = state.assumptions.invEff || 92;
+        autonomy.value = state.assumptions.autonomy || 1;
+        dod.value = state.assumptions.dod || 80;
+        safety.value = state.assumptions.safety || 10;
+
+        pvRate.value = state.costs.pvRate || 45;
+        batRate.value = state.costs.batRate || 16000;
+        invRate.value = state.costs.invRate || 8000;
+        bos.value = state.costs.bos || 20;
+
+        // currency
+        const curRadios = document.querySelectorAll('input[name="currency"]'); curRadios.forEach(r=> r.checked = (r.value===state.currency));
+
+        // step
+        state.currentStep = state.currentStep || 1;
+
+        // render panels
+        updateSteps();
+      }
+
+      // auto-recalculate when assumptions change
+      [sunHours,losses,invEff,autonomy,dod,safety,pvRate,batRate,invRate,bos].forEach(el=> el.addEventListener('input', ()=>{ // validate and save
+        // update state.assumptions
+        state.assumptions.sunHours = parseFloat(sunHours.value)||0; state.assumptions.losses = parseFloat(losses.value)||0; state.assumptions.invEff = parseFloat(invEff.value)||92; state.assumptions.autonomy = parseFloat(autonomy.value)||1; state.assumptions.dod = parseFloat(dod.value)||80; state.assumptions.safety = parseFloat(safety.value)||10;
+        state.costs.pvRate = parseFloat(pvRate.value)||0; state.costs.batRate = parseFloat(batRate.value)||0; state.costs.invRate = parseFloat(invRate.value)||0; state.costs.bos = parseFloat(bos.value)||0;
+        saveState(); renderSummary(); }));
+
+      // helper: escape html
+      function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=> ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"})[c]); }
+
+      // prevent form submit on enter
+      document.addEventListener('keydown', e=>{ if(e.key==='Enter' && (e.target.tagName==='INPUT')){ e.preventDefault(); } });
+
+      // Save plan to backend
+      const btnSave = document.getElementById('btn-save');
+      const planNameInput = document.getElementById('plan-name');
+      btnSave.addEventListener('click', () => {
+        const sizing = calculateSizing();
+        if (!sizing) { alert('Please fix inputs before saving.'); return; }
+        const costs = calculateCosts(sizing);
+        const name = (planNameInput && planNameInput.value.trim()) ? planNameInput.value.trim() : `Plan ${new Date().toLocaleString()}`;
+
+        const projectData = {
+          name,
+          currency: 'INR',
+          appliances: state.appliances,
+          assumptions: state.assumptions,
+          costs: costs,
+          sizing: sizing,
+          createdAt: new Date().toISOString()
+        };
+
+        // New code for form submission
+        const data = { 
+          name: name,
+          device: state.appliances.map(a => a.name).join(', '),
+          power: state.appliances.reduce((sum, a) => sum + (a.watt * a.qty), 0),
+          hours: state.appliances.reduce((sum, a) => sum + a.hrs, 0) / state.appliances.length,
+          energy: sizing.daily
+        }; 
+        
+        // Removed duplicate save call to prevent two copies being saved
+
+        fetch('/api/planner/projects', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(projectData)
+        })
+        .then(resp => { if (!resp.ok) throw new Error('Save failed'); return resp.json(); })
+        .then(() => { alert('Plan saved successfully.'); loadSavedPlans(); })
+        .catch(err => { console.error(err); alert('Error saving plan.'); });
+      });
+
+      document.getElementById('export-plans-btn').addEventListener('click', () => {
+        window.location.href = '/api/export/plans';
+      });
+
+      async function clearAllPlans(){
+        if (!confirm('Are you sure you want to delete all saved plans?')) return;
+        const btn = document.getElementById('clear-plans-btn');
+        btn.disabled = true;
+        try {
+          // Backup for undo
+          const getRes = await fetch('/api/planner/projects');
+          const currentPlans = await getRes.json();
+          clearedPlansBackup = Array.isArray(currentPlans) ? currentPlans : [];
+
+          const res = await fetch('/api/planner/projects', { method: 'DELETE' });
+          if (!res.ok) throw new Error('Failed to clear plans');
+          loadSavedPlans();
+          showToast('All plans cleared.', {
+            actionLabel: 'Undo',
+            onAction: async () => {
+              try {
+                for (const p of clearedPlansBackup){
+                  const payload = {
+                    name: p.name || 'Untitled',
+                    currency: p.currency || 'INR',
+                    appliances: Array.isArray(p.appliances) ? p.appliances : [],
+                    assumptions: p.assumptions || {},
+                    costs: p.costs || {},
+                    sizing: p.sizing || {},
+                    createdAt: p.createdAt || new Date().toISOString()
+                  };
+                  await fetch('/api/planner/projects', {
+                    method:'POST',
+                    headers: { 'Content-Type':'application/json' },
+                    body: JSON.stringify(payload)
+                  });
+                }
+                loadSavedPlans();
+                showToast('Plans restored.', { duration: 3000 });
+              } catch (e){
+                console.error('Undo restore failed:', e);
+                showToast('Failed to restore plans.', { duration: 3000 });
+              } finally {
+                clearedPlansBackup = null;
+              }
+            }
+          });
+          // Allow undo for 10 seconds
+          undoPlansTimer = setTimeout(() => { clearedPlansBackup = null; hideToast(); }, 10000);
+        } catch (err){
+          console.error('Error clearing plans:', err);
+          showToast('There was an error clearing the plans.', { duration: 3000 });
+        } finally {
+          btn.disabled = false;
+        }
+      }
+      document.getElementById('clear-plans-btn').addEventListener('click', clearAllPlans);
+
+      // Load and render saved plans
+      function loadSavedPlans(){
+        const container = document.getElementById('saved-plans-list');
+        if(!container) return;
+        container.innerHTML = '<div class="small muted">Loading saved plans...</div>';
+        fetch('/api/planner/projects')
+          .then(r=>{ if(!r.ok) throw new Error('Failed to load plans'); return r.json(); })
+          .then(plans=>{
+            if(!Array.isArray(plans) || plans.length===0){ container.innerHTML = '<div class="small muted">No saved plans yet.</div>'; return; }
+            const list = document.createElement('div');
+            plans.sort((a,b)=> (b.createdAt||'').localeCompare(a.createdAt||''));
+            plans.forEach(p=>{
+              const row = document.createElement('div'); row.className='appliance-item';
+              const created = p.createdAt ? new Date(p.createdAt).toLocaleString() : '-';
+              row.innerHTML = `<div class="info"><strong>${escapeHtml(p.name||'Untitled')}</strong><div class="small muted">${created}</div></div>`;
+              const act = document.createElement('div'); act.className='actions';
+              const openBtn = document.createElement('button'); openBtn.className='btn ghost'; openBtn.innerText='Open'; openBtn.addEventListener('click', ()=> openSavedPlan(p.id));
+              const delBtn = document.createElement('button'); delBtn.className='btn danger'; delBtn.innerText='Delete'; delBtn.addEventListener('click', ()=> deleteSavedPlan(p.id));
+              act.appendChild(openBtn); act.appendChild(delBtn);
+              row.appendChild(act);
+              list.appendChild(row);
+            });
+            container.innerHTML='';
+            container.appendChild(list);
+          })
+          .catch(err=>{ console.error(err); container.innerHTML = '<div class="error">Error loading saved plans.</div>'; });
+      }
+
+      function openSavedPlan(id){
+        if(!id) return;
+        fetch(`/api/planner/projects/${id}`)
+          .then(r=>{ if(!r.ok) throw new Error('Failed to load plan'); return r.json(); })
+          .then(p=>{
+            // Apply project to state and UI
+            state.appliances = Array.isArray(p.appliances)? p.appliances : [];
+            state.assumptions = p.assumptions || state.assumptions;
+            state.costs = p.costs || state.costs;
+            planNameInput.value = p.name || '';
+            state.currentStep = 4;
+            saveState();
+            applyStateToUI();
+            renderAppliances();
+            renderSummary();
+            updateSteps();
+          })
+          .catch(err=>{ console.error(err); alert('Could not open the selected plan.'); });
+      }
+
+      function deleteSavedPlan(id){
+        if(!id) return;
+        fetch(`/api/planner/projects/${id}`, { method:'DELETE' })
+          .then(r=>{ if(!r.ok) throw new Error('Delete failed'); return r.json(); })
+          .then(()=> loadSavedPlans())
+          .catch(err=>{ console.error(err); alert('Error deleting plan.'); });
+      }
+
+    </script>
+    <script>
+      const menuToggle = document.querySelector('.menu-toggle');
+      const navLinks = document.getElementById('navLinks');
+      menuToggle?.addEventListener('click', ()=>{
+        navLinks.classList.toggle('open');
+        menuToggle.classList.toggle('active');
+      });
+      document.addEventListener('click', (e)=>{
+        if(navLinks && navLinks.classList.contains('open') && !e.target.closest('.nav-links') && !e.target.closest('.menu-toggle')){
+          navLinks.classList.remove('open');
+          menuToggle?.classList.remove('active');
+        }
+      });
+    </script>
+  </body>
+  </html>
